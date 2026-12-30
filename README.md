@@ -10,13 +10,17 @@ AI-powered Intrusion Detection System that automatically detects hackers, alerts
 - Installable on Kali Linux
 
 ## Installation on Kali Linux
+~~~bash
 git clone https://github.com/Sarpongadomakoisaac/HACKWATCH.git
 cd HACKWATCH
 chmod +x install.sh
 sudo ./install.sh
+~~~
 
 ## Usage
+~~~bash
 hackwatch
+~~~
 
 Then open http://127.0.0.1:5000
 
