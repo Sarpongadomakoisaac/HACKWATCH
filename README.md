@@ -1,2 +1,5 @@
-# HACKWATCH
-AI-powered Intrusion Detection System that automatically detects hackers, alerts the owner, and protects important data on websites, laptops, and phones.
+git clone https://github.com/Sarpongadomakoisaac/HACKWATCH.git
+cd HACKWATCH
+chmod +x install.sh
+sudo ./install.sh
+hackwatch
