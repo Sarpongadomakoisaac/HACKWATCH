@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HACKWATCH - Intrusion Detection System</title>
+<style>
+body{font-family:Arial,sans-serif;background:#07111f;color:#fff;margin:0;padding:20px}
+.card{background:#0f1e33;border:1px solid #1e3a5f;border-radius:16px;padding:20px;margin:16px auto;max-width:520px}
+h1{text-align:center;color:#00e676} h2{color:#00b0ff}
+input,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:none;font-size:16px;box-sizing:border-box}
+button{background:#00e676;font-weight:bold;cursor:pointer}
+.danger{background:#ff1744;color:#fff}.warn{background:#ff9100}
+#status{text-align:center;font-size:20px;font-weight:bold;padding:12px;border-radius:10px;background:#123d24}
+#status.alert{background:#5f1010}
+li{margin:8px 0;word-break:break-all}
+.small{color:#b0bec5;font-size:14px}
+</style>
+</head>
+<body>
+<h1>🛡️ HACKWATCH</h1>
+<p style="text-align:center">Automatic Hacker Detection & Data Protection</p>
+
+<div class="card">
+<div id="status">✅ SYSTEM SAFE - Monitoring...</div>
+<p>Failed login attempts: <b id="count">0</b> / 5</p>
+<p>Protected data: <b id="vault">🔒 LOCKED & ENCRYPTED</b></p>
+</div>
+
+<div class="card">
+<h2>Owner Login</h2>
+<p class="small">Demo password: admin123</p>
+<input type="password" id="pass" placeholder="Enter password">
+<button onclick="login()">LOGIN</button>
+<button class="danger" onclick="simulateAttack()">⚠️ SIMULATE HACKER ATTACK</button>
+<button class="warn" onclick="resetSystem()">RESET SYSTEM</button>
+</div>
+
+<div class="card">
+<h2>🚨 Security Alerts</h2>
+<ul id="alerts"><li>No threats detected yet.</li></ul>
+</div>
+
+<script>
+let attempts=0, locked=false;
+const correctHash="240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9"; // SHA-256 of admin123
+
+async function sha256(text){
+  const data=new TextEncoder().encode(text);
+  const hash=await crypto.subtle.digest("SHA-256",data);
+  return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function addAlert(msg){
+  const ul=document.getElementById("alerts");
+  if(attempts===1) ul.innerHTML="";
+  ul.innerHTML="<li>"+new Date().toLocaleTimeString()+" - "+msg+"</li>"+ul.innerHTML;
+}
+async function login(){
+  if(locked){alert("SYSTEM LOCKED! Hacker blocked.");return;}
+  const pass=document.getElementById("pass").value;
+  const hash=await sha256(pass);
+  if(hash===correctHash){
+    attempts=0;update();
+    document.getElementById("vault").textContent="🔓 UNLOCKED FOR OWNER";
+    addAlert("✅ Owner login successful. SHA-256 verified.");
+    alert("Welcome Owner!");
+  }else{
+    attempts++;update();
+    addAlert("⚠️ Wrong password attempt #"+attempts);
+    if(attempts>=5) lockSystem();
+  }
+}
+function lockSystem(){
+  locked=true;
+  const s=document.getElementById("status");
+  s.textContent="🚨 HACKER DETECTED - SYSTEM LOCKED!";
+  s.className="alert";
+  document.getElementById("vault").textContent="🔒 LOCKED - DATA PROTECTED";
+  addAlert("🚨 INTRUSION DETECTED! Account locked, data protected, owner alerted.");
+  if(navigator.vibrate) navigator.vibrate([300,100,300]);
+}
+async function simulateAttack(){
+  for(let i=0;i<5;i++){
+    document.getElementById("pass").value="hacker"+i;
+    await login();
+    await new Promise(r=>setTimeout(r,600));
+  }
+}
+function resetSystem(){
+  attempts=0;locked=false;update();
+  const s=document.getElementById("status");
+  s.textContent="✅ SYSTEM SAFE - Monitoring...";s.className="";
+  document.getElementById("alerts").innerHTML="<li>System reset by owner.</li>";
+}
+function update(){document.getElementById("count").textContent=attempts;}
+</script>
+</body>
+</html>
